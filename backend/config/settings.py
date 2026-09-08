@@ -4,6 +4,7 @@ Django settings for config project.
 
 from pathlib import Path
 import os
+import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -17,7 +18,7 @@ load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.environ.get(
     "SECRET_KEY",
-    "django-insecure-+b%!@9$9$v*s*8+%5wg5@1--jd6tp&bf@f@@rjw7b(qzj=ju_i",  # local dev fallback only
+    "django-insecure-local-dev-only-change-me",
 )
 
 DEBUG = os.environ.get("DEBUG", "False") == "True"
@@ -50,7 +51,7 @@ MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
 
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",   # serves React/static files in production
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -87,21 +88,14 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 
 # ---------------------------------------------------------------------------
-# Database - MySQL
+# Database - Postgres
 # ---------------------------------------------------------------------------
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.environ.get("MYSQL_DATABASE", "shopping_db"),
-        "USER": os.environ.get("MYSQL_USER", "root"),
-        "PASSWORD": os.environ.get("MYSQL_PASSWORD", ""),   # no hardcoded fallback in prod
-        "HOST": os.environ.get("MYSQL_HOST", "127.0.0.1"),
-        "PORT": os.environ.get("MYSQL_PORT", "3306"),
-        "OPTIONS": {
-            "charset": "utf8mb4",
-        },
-    }
+    "default": dj_database_url.config(
+        default=os.environ.get("DATABASE_URL", "postgres://postgres:postgres@127.0.0.1:5432/shopping_db"),
+        conn_max_age=600,
+    )
 }
 
 
@@ -128,7 +122,7 @@ USE_TZ = True
 
 
 # ---------------------------------------------------------------------------
-# Static files (served via whitenoise in production)
+# Static files
 # ---------------------------------------------------------------------------
 
 STATIC_URL = "static/"
