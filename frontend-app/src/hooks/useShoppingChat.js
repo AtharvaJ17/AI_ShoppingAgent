@@ -1,10 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-const API_BASE = "http://127.0.0.1:8000";
-
-// Convert our {text, sender} messages into the {role, content} shape
-// that the Django/LangChain agent expects.
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const toAgentMessages = (messages) =>
   messages.map((m) => ({
     role: m.sender === "user" ? "user" : "assistant",
