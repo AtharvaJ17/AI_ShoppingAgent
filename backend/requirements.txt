@@ -1,12 +1,11 @@
 Django>=5.0
 gunicorn
-mysqlclient
 whitenoise
 dj-database-url
 django-cors-headers
-mysqlclient>=2.2
 python-dotenv>=1.0
-langchain>=0.3
-langchain-groq>=0.2
-requests>=2.31
 psycopg2-binary
+pillow
+langchain>=1.0
+langchain-groq>=0.3
+requests>=2.31
