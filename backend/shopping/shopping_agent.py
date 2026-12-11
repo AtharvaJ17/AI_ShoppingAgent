@@ -1,6 +1,6 @@
 import base64
+import io
 import json
-import os
 from typing import Optional
 
 from django.conf import settings
@@ -9,19 +9,22 @@ from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_core.messages import HumanMessage
 from langchain_groq import ChatGroq
+from PIL import Image
 
 from .models import Product, Review, Order
 
 llm = ChatGroq(
-    model="openai/gpt-oss-120b",
+    model="llama-3.1-8b-instant",
     temperature=0,
-    api_key=settings.GROQ_API_KEY
+    api_key=settings.GROQ_API_KEY,
+    max_tokens=700,
 )
 
 vision_llm = ChatGroq(
-    model="qwen/qwen3.6-27b",
+    model="meta-llama/llama-4-scout-17b-16e-instruct",
     temperature=0,
-    api_key=settings.GROQ_API_KEY
+    api_key=settings.GROQ_API_KEY,
+    max_tokens=150,
 )
 
 
@@ -54,10 +57,9 @@ def search_products(query: str, max_price: Optional[float] = None, is_organic: O
             "name": p.name,
             "category": p.category,
             "price": float(p.price),
-            "description": p.description,
             "is_organic": p.is_organic,
         }
-        for p in qs
+        for p in qs[:10]
     ]
     return json.dumps(products)
 
@@ -104,16 +106,16 @@ def describe_product_image(image_path: str) -> str:
     Use this when the user uploads a photo of a product they are interested in.
     The returned attributes can be used directly with search_products.
     """
-    with open(image_path, "rb") as f:
-        image_data = base64.b64encode(f.read()).decode()
-
-    ext = os.path.splitext(image_path)[1].lower().lstrip(".")
-    mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
+    img = Image.open(image_path).convert("RGB")
+    img.thumbnail((512, 512))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=80)
+    image_data = base64.b64encode(buf.getvalue()).decode()
 
     message = HumanMessage(content=[
         {
             "type": "image_url",
-            "image_url": {"url": f"data:{mime};base64,{image_data}"},
+            "image_url": {"url": f"data:image/jpeg;base64,{image_data}"},
         },
         {
             "type": "text",
@@ -123,7 +125,7 @@ def describe_product_image(image_path: str) -> str:
                 "- product_type: what kind of product it is (e.g. honey, olive oil, almonds)\n"
                 "- search_query: a short keyword to search for it (e.g. 'honey', 'olive oil')\n"
                 "- is_organic: true if the label says organic, false if not, null if unclear\n"
-                "- description: one sentence describing the product"
+                "- description: one short sentence describing the product"
             ),
         },
     ])
