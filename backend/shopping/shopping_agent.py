@@ -14,17 +14,18 @@ from PIL import Image
 from .models import Product, Review, Order
 
 llm = ChatGroq(
-    model="llama-3.1-8b-instant",
+    model="openai/gpt-oss-20b",
     temperature=0,
     api_key=settings.GROQ_API_KEY,
-    max_tokens=700,
+    max_tokens=1500,
+    reasoning_effort="low",
 )
 
 vision_llm = ChatGroq(
-    model="meta-llama/llama-4-scout-17b-16e-instruct",
+    model="qwen/qwen3.6-27b",
     temperature=0,
     api_key=settings.GROQ_API_KEY,
-    max_tokens=150,
+    max_tokens=800,
 )
 
 
