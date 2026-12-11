@@ -22,7 +22,7 @@ llm = ChatGroq(
 )
 
 vision_llm = ChatGroq(
-    model="qwen/qwen3.6-27b",
+    model="qwen/qwen3.8-27b",
     temperature=0,
     api_key=settings.GROQ_API_KEY,
     max_tokens=800,
